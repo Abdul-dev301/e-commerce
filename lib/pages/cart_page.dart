@@ -1,87 +1,42 @@
 import 'package:flutter/material.dart';
+import 'package:masterclass_app/componets/cart_items.dart';
+import 'package:masterclass_app/models/cart.dart';
+import 'package:masterclass_app/models/shoe.dart';
 import 'package:provider/provider.dart';
-import 'package:shopa_app/cart_provider.dart';
 
-class CartPage extends StatefulWidget {
+class CartPage extends StatelessWidget {
   const CartPage({super.key});
 
   @override
-  State<CartPage> createState() => _CartPageState();
-}
-
-class _CartPageState extends State<CartPage> {
-  @override
   Widget build(BuildContext context) {
-    final cart = context.watch<CartProvider>().cart;
+    return Consumer<Cart>(
+      builder: (context, value, child) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 25.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // heading
+            const Text(
+              'My Cart',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
+            ),
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Cart', style: Theme.of(context).textTheme.headlineMedium),
-      ),
-      body: ListView.builder(
-        itemCount: cart.length,
-        itemBuilder: (context, index) {
-          final cartItem = cart[index];
-          return ListTile(
-            leading: CircleAvatar(
-              backgroundImage: AssetImage(cartItem['imageUrl'] as String),
-              radius: 30,
-            ),
-            trailing: IconButton(
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  builder: (context) {
-                    return AlertDialog(
-                      title: Text(
-                        'Delete product',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      content: Text(
-                        'Are you sure you want to delete the product?',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () {
-                            context.read<CartProvider>().removeProduct(
-                              cartItem,
-                            );
+            const SizedBox(height: 10),
 
-                            Navigator.of(context).pop();
-                          },
-                          child: Text(
-                            'Yes',
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodySmall?.copyWith(color: Colors.blue),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                          },
-                          child: Text(
-                            'No',
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodySmall?.copyWith(color: Colors.red),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                );
-              },
-              icon: Icon(Icons.delete, color: Colors.red),
+            Expanded(
+              child: ListView.builder(
+                itemCount: value.getUserCart().length, // added itemCount
+                itemBuilder: (context, index) {
+                  // get individual shoe
+                  Shoe individualShoe = value.getUserCart()[index];
+
+                  // return the cart item
+                  return CartItem(shoe: individualShoe);
+                },
+              ),
             ),
-            title: Text(
-              cartItem['title'].toString(),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            subtitle: Text('Size: ${cartItem['size']}'),
-          );
-        },
+          ],
+        ),
       ),
     );
   }
